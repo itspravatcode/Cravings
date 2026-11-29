@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Alert, Text, View } from 'react-native';
+import { Controller, useForm } from 'react-hook-form';
+import { Alert, Text } from 'react-native';
 import { z } from 'zod';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { PhotoPicker } from '@/components/PhotoPicker';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useChangePassword, useDeleteAccount, useUpdateProfile } from '@/features/auth';
@@ -17,7 +18,7 @@ import { colors, font, spacing } from '@/lib/theme';
 const profileSchema = z.object({
   name: z.string().trim().min(1, 'Enter your name').max(80),
   username: z.string().trim().regex(/^[a-zA-Z0-9_.]{3,30}$/, '3–30 letters, numbers, _ or .'),
-  avatarUrl: z.union([z.literal(''), z.url('Must be a link starting with http(s)://')]),
+  avatarUrl: z.string(),
 });
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password'),
@@ -31,10 +32,10 @@ export default function EditProfile() {
   const deleteAccount = useDeleteAccount();
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const profile = useForm({ resolver: zodResolver(profileSchema), defaultValues: { name: user.name, username: user.username, avatarUrl: user.avatarUrl ?? '' } });
   const password = useForm({ resolver: zodResolver(passwordSchema), defaultValues: { currentPassword: '', newPassword: '' } });
-  const avatar = useWatch({ control: profile.control, name: 'avatarUrl' });
 
   const saveProfile = profile.handleSubmit((v) => update.mutate(v, {
     onSuccess: () => router.back(),
@@ -49,20 +50,17 @@ export default function EditProfile() {
 
   return (
     <Screen back title="Edit profile">
-      <View style={{ alignItems: 'center' }}>
-        <Avatar user={{ ...user, avatarUrl: avatar && /^https?:\/\//.test(avatar) ? avatar : null }} size={88} />
-      </View>
+      <Controller control={profile.control} name="avatarUrl" render={({ field }) => (
+        <PhotoPicker shape="circle" value={field.value || null} onChange={(url) => field.onChange(url ?? '')} onBusyChange={setUploading}
+          placeholder={<Avatar user={{ ...user, avatarUrl: null }} size={96} />} />
+      )} />
       <Controller control={profile.control} name="name" render={({ field }) => (
         <TextField label="Full name" value={field.value} onChangeText={field.onChange} error={profile.formState.errors.name?.message} />
       )} />
       <Controller control={profile.control} name="username" render={({ field }) => (
         <TextField label="Username" icon="at-outline" autoCapitalize="none" value={field.value} onChangeText={field.onChange} error={profile.formState.errors.username?.message} />
       )} />
-      <Controller control={profile.control} name="avatarUrl" render={({ field }) => (
-        <TextField label="Profile picture" hint="(link)" icon="image-outline" autoCapitalize="none" keyboardType="url" placeholder="https://…"
-          value={field.value} onChangeText={field.onChange} error={profile.formState.errors.avatarUrl?.message} />
-      )} />
-      <Button title="Save profile" onPress={saveProfile} loading={update.isPending} />
+      <Button title={uploading ? 'Uploading photo…' : 'Save profile'} onPress={saveProfile} loading={update.isPending} disabled={uploading} />
 
       <Card style={{ gap: spacing.md, marginTop: spacing.lg }}>
         <Text style={font.subheading}>Change password</Text>

@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import type { GroupDetail, GroupPreview, GroupSummary, GroupType, Id, JoinMode, JoinResult, MemberView } from '@/lib/types';
 import { invalidateContent, queryClient } from './queryClient';
 
-export type GroupInput = { name: string; type: GroupType; description?: string; joinMode?: JoinMode };
+export type GroupInput = { name: string; type: GroupType; description?: string; imageUrl?: string; joinMode?: JoinMode };
 
 const refreshGroups = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['groups'] }), invalidateContent()]);
 

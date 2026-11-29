@@ -16,7 +16,6 @@ const schema = z.object({
   username: z.string().trim().regex(/^[a-zA-Z0-9_.]{3,30}$/, '3–30 letters, numbers, _ or .'),
   email: z.email('Enter a valid email'),
   password: z.string().min(8, 'At least 8 characters').max(72),
-  avatarUrl: z.union([z.literal(''), z.url('Must be a link starting with http(s)://')]),
   acceptTerms: z.boolean().refine((v) => v, 'Please accept the Terms and Privacy Policy'),
 });
 type Values = z.input<typeof schema>;
@@ -26,11 +25,11 @@ export default function Register() {
   const register = useRegister();
   const { control, handleSubmit, setError, formState: { errors } } = useForm<Values, unknown, Output>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', username: '', email: '', password: '', avatarUrl: '', acceptTerms: false },
+    defaultValues: { name: '', username: '', email: '', password: '', acceptTerms: false },
   });
 
   const submit = handleSubmit((v) =>
-    register.mutate({ ...v, avatarUrl: v.avatarUrl || undefined }, {
+    register.mutate(v, {
       onError: (e) => {
         if (e instanceof ApiError && e.code === 'EMAIL_TAKEN') setError('email', { message: e.message });
         if (e instanceof ApiError && e.code === 'USERNAME_TAKEN') setError('username', { message: e.message });
@@ -55,7 +54,6 @@ export default function Register() {
         {field('username', { label: 'Username', icon: 'at-outline', placeholder: 'alex', autoCapitalize: 'none' })}
         {field('email', { label: 'Email', icon: 'mail-outline', placeholder: 'you@example.com', autoCapitalize: 'none', keyboardType: 'email-address', autoComplete: 'email' })}
         {field('password', { label: 'Password', icon: 'lock-closed-outline', placeholder: 'At least 8 characters', secure: true, autoComplete: 'new-password' })}
-        {field('avatarUrl', { label: 'Profile picture', hint: '(optional link)', icon: 'image-outline', placeholder: 'https://…', autoCapitalize: 'none', keyboardType: 'url' })}
         <Controller control={control} name="acceptTerms" render={({ field: f }) => (
           <Pressable onPress={() => f.onChange(!f.value)} style={styles.terms} accessibilityRole="checkbox" accessibilityState={{ checked: !!f.value }}>
             <Icon name={f.value ? 'checkbox' : 'square-outline'} size={22} color={f.value ? colors.primary : colors.textMuted} />

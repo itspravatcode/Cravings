@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert } from 'react-native';
 import { z } from 'zod';
 import { Button } from '@/components/Button';
 import { DateTimeField } from '@/components/DateTimeField';
 import { GroupPicker } from '@/components/GroupBits';
+import { PhotoPicker } from '@/components/PhotoPicker';
 import { Screen } from '@/components/Screen';
 import { Loading } from '@/components/States';
 import { TextField } from '@/components/TextField';
@@ -22,7 +23,7 @@ const schema = z.object({
     .refine((d) => d !== null, 'Pick a time')
     .refine((d) => !d || d.getTime() > Date.now(), 'Must be in the future'),
   limit: z.string().trim().refine((s) => s === '' || (/^\d+$/.test(s) && +s >= 2 && +s <= 100), 'Between 2 and 100'),
-  imageUrl: z.union([z.literal(''), z.url('Must be a link starting with http(s)://')]),
+  imageUrl: z.string(),
 });
 type Values = z.input<typeof schema>;
 type Output = z.output<typeof schema>;
@@ -35,6 +36,7 @@ export default function PlanForm() {
   const create = useCreatePlan();
   const update = useUpdatePlan(editId ?? 0);
 
+  const [uploading, setUploading] = useState(false);
   const { control, handleSubmit, reset, formState: { errors } } = useForm<Values, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues: { groupId: groupId ? Number(groupId) : null, title: '', description: '', location: '', startsAt: null, limit: '', imageUrl: '' },
@@ -62,7 +64,8 @@ export default function PlanForm() {
 
   return (
     <Screen back title={editId ? 'Edit Snack Plan' : 'Create Snack Plan'}
-      footer={<Button title={editId ? 'Save changes' : 'Create plan'} onPress={submit} loading={create.isPending || update.isPending} />}>
+      footer={<Button title={uploading ? 'Uploading photo…' : editId ? 'Save changes' : 'Create plan'} onPress={submit}
+        loading={create.isPending || update.isPending} disabled={uploading} />}>
       {!editId && (
         <Controller control={control} name="groupId" render={({ field }) => <GroupPicker value={field.value} onChange={field.onChange} error={errors.groupId?.message} />} />
       )}
@@ -83,8 +86,7 @@ export default function PlanForm() {
         <TextField label="Details" hint="(optional)" placeholder="Pizza, burgers & more" multiline value={field.value} onChangeText={field.onChange} error={errors.description?.message} />
       )} />
       <Controller control={control} name="imageUrl" render={({ field }) => (
-        <TextField label="Image" hint="(optional link)" icon="image-outline" placeholder="https://…" autoCapitalize="none" keyboardType="url"
-          value={field.value} onChangeText={field.onChange} error={errors.imageUrl?.message} />
+        <PhotoPicker label="Photo (optional)" shape="banner" value={field.value || null} onChange={(url) => field.onChange(url ?? '')} onBusyChange={setUploading} />
       )} />
     </Screen>
   );

@@ -2,7 +2,7 @@ import RNDateTimePicker, { DateTimePickerAndroid } from '@react-native-community
 import { useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatWhen } from '@/lib/format';
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, spacing, scheme } from '@/lib/theme';
 import { Button } from './Button';
 import { Chip } from './Chip';
 import { Icon } from './Icon';
@@ -97,6 +97,7 @@ export function DateTimeField({ label, value, onChange, presets = PRESETS.soon, 
                 value={draft}
                 mode="datetime"
                 display="spinner"
+                themeVariant={scheme}
                 minimumDate={bounds?.min}
                 maximumDate={bounds?.max}
                 onValueChange={(_e, d) => setDraft(d)}
@@ -120,6 +121,6 @@ const styles = StyleSheet.create({
   value: { flex: 1, fontSize: 15, color: colors.text },
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   error: { fontSize: 12, color: colors.danger },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: { backgroundColor: colors.surface, padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
 });

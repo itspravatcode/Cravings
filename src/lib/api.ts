@@ -51,10 +51,12 @@ function buildUrl(path: string, query?: Query) {
   return `${API_URL}${path}${params.length ? `?${params.join('&')}` : ''}`;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, query?: Query, timeoutMs = 15000): Promise<T> {
   const token = useSession.getState().token;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  // FormData sets its own multipart Content-Type (with the boundary); JSON bodies are serialized here.
+  const isForm = body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(buildUrl(path, query), {
@@ -62,10 +64,10 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (e: unknown) {
     const aborted = e instanceof Error && e.name === 'AbortError';
@@ -103,6 +105,8 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
   delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, body),
+  /** Multipart upload; slow phone networks get longer than the usual 15 s. */
+  upload: <T>(path: string, form: FormData) => request<T>('POST', path, form, undefined, 60000),
 };
 
 /** Human message for any thrown value. */

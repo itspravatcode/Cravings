@@ -6,14 +6,14 @@
     "scheme": "cravings",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "in.itspravat.cravings"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFF9F2",
+        "backgroundColor": "#F47F1E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,6 +32,27 @@
         {
           "color": "#F7801E",
           "defaultChannel": "activity"
+        }
+      ],
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cravings uses your photos so you can add a profile, group or plan picture.",
+          "cameraPermission": "Cravings uses the camera so you can take a profile, group or plan picture.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#F7801E",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#15110E"
+          }
         }
       ]
     ],

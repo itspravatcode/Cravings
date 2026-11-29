@@ -3,13 +3,13 @@ import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { StatusBadge } from '@/components/Badge';
 import { Card } from '@/components/Card';
 import { PickupCard, PlanCard, PollCard } from '@/components/FeedCards';
-import { Screen } from '@/components/Screen';
+import { refreshColors, Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { useHistory, type HistoryKind } from '@/features/auth';
 import { CATEGORY_LABEL } from '@/features/pickups';
 import { timeAgo } from '@/lib/format';
 import type { PickupOffer, PickupRequest, Plan, Poll } from '@/lib/types';
-import { colors, font } from '@/lib/theme';
+import { font } from '@/lib/theme';
 
 const TITLES: Record<HistoryKind, { title: string; empty: string }> = {
   plans: { title: 'My Plans', empty: "Plans you join show up here." },
@@ -25,7 +25,7 @@ export default function History() {
   const items = q.data?.items ?? [];
 
   return (
-    <Screen back title={meta.title} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.primary} />}>
+    <Screen back title={meta.title} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} {...refreshColors} />}>
       {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : items.length === 0 ? (
         <EmptyState icon="time-outline" title="Nothing here yet" message={meta.empty} />
       ) : items.map((item) => {

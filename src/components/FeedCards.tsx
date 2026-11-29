@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { imageUri } from '@/lib/images';
 import { CATEGORY_LABEL } from '@/features/pickups';
 import { usePlanAction } from '@/features/plans';
 import { errorMessage } from '@/lib/api';
@@ -63,7 +65,7 @@ export function PlanCard({ plan, showGroup }: { plan: Plan; showGroup?: boolean 
           <Line icon="time-outline" text={formatWhen(plan.startsAt)} />
           <Line icon="location-outline" text={plan.location} />
         </View>
-        {plan.imageUrl && <Image source={{ uri: plan.imageUrl }} style={styles.thumb} />}
+        {plan.imageUrl && <Image source={{ uri: imageUri(plan.imageUrl) }} style={styles.thumb} contentFit="cover" transition={120} recyclingKey={plan.imageUrl} />}
       </View>
       <View style={styles.footer}>
         <AvatarStack users={plan.participantsPreview} total={plan.participantCount} />

@@ -34,6 +34,7 @@ export default function Profile() {
 
   return (
     <Screen
+      onRefresh={() => Promise.all([me.refetch(), stats.refetch()])}
       right={<Pressable onPress={() => router.push('/me/edit')} hitSlop={10} accessibilityLabel="Settings"><Icon name="settings-outline" size={22} /></Pressable>}
     >
       {user && (

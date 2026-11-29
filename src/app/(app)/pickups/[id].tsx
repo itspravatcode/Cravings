@@ -68,7 +68,7 @@ export default function PickupDetails() {
   const footer = !isCreator && open && !composing ? <Button title="Request an item" icon="add" onPress={() => setComposing(true)} /> : null;
 
   return (
-    <Screen back title="Pickup Offer" footer={footer}
+    <Screen back title="Pickup Offer" footer={footer} onRefresh={() => Promise.all([offer.refetch(), requests.refetch()])}
       right={isCreator && open ? <Pressable onPress={offerMenu} hitSlop={10} accessibilityLabel="Manage offer"><Icon name="ellipsis-horizontal" size={22} /></Pressable>
         : !isCreator ? <Pressable onPress={() => setReportTarget({ targetType: 'PICKUP', targetId: id })} hitSlop={10} accessibilityLabel="Report offer"><Icon name="flag-outline" size={22} /></Pressable> : undefined}>
       <View style={styles.badges}>

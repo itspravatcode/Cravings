@@ -4,7 +4,7 @@ import { Avatar } from '@/components/Avatar';
 import { StatusBadge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Screen } from '@/components/Screen';
+import { refreshColors, Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { useGroup } from '@/features/groups';
 import { useGroupReports, useResolveReport } from '@/features/safety';
@@ -38,7 +38,7 @@ export default function Reports() {
   };
 
   return (
-    <Screen back title="Reports" refreshControl={<RefreshControl refreshing={reports.isRefetching} onRefresh={() => void reports.refetch()} tintColor={colors.primary} />}>
+    <Screen back title="Reports" refreshControl={<RefreshControl refreshing={reports.isRefetching} onRefresh={() => void reports.refetch()} {...refreshColors} />}>
       {group.data && <Text style={font.small}>Reports in {group.data.name}. Reporters stay anonymous.</Text>}
       {reports.isLoading ? <Loading /> : reports.isError ? <ErrorState error={reports.error} onRetry={() => void reports.refetch()} /> :
         (reports.data ?? []).length === 0 ? <EmptyState icon="shield-checkmark-outline" title="All clear" message="No reports waiting for review." /> :

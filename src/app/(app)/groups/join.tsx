@@ -52,7 +52,7 @@ export default function JoinGroup() {
       {g && (
         <Card style={{ gap: spacing.md }}>
           <View style={styles.row}>
-            <GroupIcon type={g.type} />
+            <GroupIcon type={g.type} imageUrl={g.imageUrl} />
             <View style={{ flex: 1 }}>
               <Text style={font.subheading}>{g.name}</Text>
               <Text style={font.small}>{g.memberCount} members · {groupTypeLabel(g.type)}</Text>

@@ -1,13 +1,16 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/features/queryClient';
 import { useSession } from '@/lib/session';
-import { colors } from '@/lib/theme';
+import { colors, scheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
+// The window colour behind every screen, so navigation transitions and the keyboard never flash white in dark mode.
+void SystemUI.setBackgroundColorAsync(colors.background);
 
 export default function RootLayout() {
   const { token, hydrated, hydrate } = useSession();
@@ -25,7 +28,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Protected guard={!!token}>
             <Stack.Screen name="(app)" />

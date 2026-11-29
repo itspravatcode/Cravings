@@ -1,5 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { imageUri } from '@/lib/images';
 import { useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { ReportSheet, type ReportTargetInput } from '@/components/ReportSheet';
@@ -45,10 +47,10 @@ export default function PlanDetails() {
   }
 
   return (
-    <Screen back title="Snack Plan" footer={footer}
+    <Screen back title="Snack Plan" footer={footer} onRefresh={() => Promise.all([plan.refetch(), participants.refetch()])}
       right={editable ? <Pressable onPress={() => router.push(`/plans/new?edit=${id}`)} hitSlop={10} accessibilityLabel="Edit plan"><Icon name="create-outline" size={22} /></Pressable>
         : !isCreator ? <Pressable onPress={() => setReportTarget({ targetType: 'PLAN', targetId: id })} hitSlop={10} accessibilityLabel="Report plan"><Icon name="flag-outline" size={22} /></Pressable> : undefined}>
-      {p.imageUrl && <Image source={{ uri: p.imageUrl }} style={styles.image} />}
+      {p.imageUrl && <Image source={{ uri: imageUri(p.imageUrl) }} style={styles.image} contentFit="cover" transition={150} />}
       <View style={styles.badges}>
         <TypeBadge type="PLAN" />
         <StatusBadge {...PLAN_STATUS[p.status]} />

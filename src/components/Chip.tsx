@@ -1,13 +1,14 @@
+import * as Haptics from 'expo-haptics';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { colors, radius, spacing } from '@/lib/theme';
 
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={onPress && (() => { if (!selected) void Haptics.selectionAsync(); onPress(); })}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
-      style={[styles.chip, selected && styles.selected]}
+      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && { transform: [{ scale: 0.96 }] }]}
     >
       <Text style={[styles.text, selected && styles.selectedText]}>{label}</Text>
     </Pressable>
@@ -37,5 +38,5 @@ const styles = StyleSheet.create({
   },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   text: { fontSize: 13, fontWeight: '600', color: colors.textSecondary },
-  selectedText: { color: '#fff' },
+  selectedText: { color: colors.onPrimary },
 });

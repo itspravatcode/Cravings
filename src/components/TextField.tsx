@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing } from '@/lib/theme';
+import { colors, radius, spacing, scheme } from '@/lib/theme';
 import { Icon, type IconName } from './Icon';
 
 type Props = TextInputProps & {
@@ -26,6 +26,8 @@ export function TextField({ label, hint, error, icon, right, secure, style, mult
         {icon && <Icon name={icon} size={18} color={colors.textMuted} />}
         <TextInput
           placeholderTextColor={colors.textMuted}
+          keyboardAppearance={scheme}
+          selectionColor={colors.primary}
           secureTextEntry={secure && hidden}
           multiline={multiline}
           onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}

@@ -11,17 +11,19 @@ import { FilterBar } from '@/components/Chip';
 import { FeedCard } from '@/components/FeedCards';
 import { GroupIcon, groupTypeLabel } from '@/components/GroupBits';
 import { Icon } from '@/components/Icon';
-import { EmptyState, ErrorState, Loading } from '@/components/States';
+import { PhotoPicker } from '@/components/PhotoPicker';
+import { EmptyState, ErrorState, Loading, SkeletonList } from '@/components/States';
 import { TextField } from '@/components/TextField';
 import { useChatUnread } from '@/features/chat';
 import { useBlock, useBlocked, useGroupReports } from '@/features/safety';
 import { useFeed } from '@/features/feed';
 import {
-  useDeleteGroup, useGroup, useInviteUser, useJoinRequests, useLeaveGroup, useMemberAction, useMembers, useRegenerateCode,
+  useDeleteGroup, useGroup, useInviteUser, useJoinRequests, useLeaveGroup, useMemberAction, useMembers, useRegenerateCode, useUpdateGroup,
 } from '@/features/groups';
 import { errorMessage } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { MemberView } from '@/lib/types';
+import { refreshColors } from '@/components/Screen';
 import { colors, font, radius, spacing } from '@/lib/theme';
 
 type Tab = 'feed' | 'history' | 'members';
@@ -40,6 +42,7 @@ export default function GroupDetails() {
   const del = useDeleteGroup();
   const regen = useRegenerateCode(id);
   const invite = useInviteUser(id);
+  const updateGroup = useUpdateGroup(id);
   const [username, setUsername] = useState('');
   const { data: chatUnread } = useChatUnread();
   const reports = useGroupReports(id, isOwner);
@@ -109,7 +112,12 @@ export default function GroupDetails() {
         </Pressable>
       </View>
       <View style={styles.hero}>
-        <GroupIcon type={g.type} size={64} />
+        {isOwner ? (
+          <PhotoPicker shape="square" value={g.imageUrl} placeholder={<GroupIcon type={g.type} size={64} />}
+            onChange={(url) => updateGroup.mutate({ imageUrl: url ?? '' }, { onError: (e) => Alert.alert("Couldn't update the picture", errorMessage(e)) })} />
+        ) : (
+          <GroupIcon type={g.type} imageUrl={g.imageUrl} size={64} />
+        )}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={font.heading}>{g.name}</Text>
           <Text style={font.small}>{g.memberCount} members · {g.joinMode === 'APPROVAL' ? 'Approval needed' : 'Private'} · {groupTypeLabel(g.type)}</Text>
@@ -202,12 +210,12 @@ export default function GroupDetails() {
         ListHeaderComponent={header}
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={feed.isLoading ? <Loading /> : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : (
+        ListEmptyComponent={feed.isLoading ? <SkeletonList count={2} /> : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : (
           <EmptyState icon="sparkles-outline" title={tab === 'history' ? 'No history yet' : 'Nothing active right now'}
             message={g.memberCount === 1 ? 'Share the invite code so others can join.' : 'Create a plan, poll or pickup for this group.'}
             action={<Button title="Create something" variant="secondary" onPress={() => router.push('/create')} />} />
         )}
-        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => { void feed.refetch(); void group.refetch(); }} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => { void feed.refetch(); void group.refetch(); }} {...refreshColors} />}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
       />
     </SafeAreaView>

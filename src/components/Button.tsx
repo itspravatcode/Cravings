@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius } from '@/lib/theme';
 import { Icon, type IconName } from './Icon';
@@ -16,7 +17,7 @@ type Props = {
 };
 
 const VARIANTS: Record<Variant, { bg: string; fg: string; border?: string }> = {
-  primary: { bg: colors.primary, fg: '#fff' },
+  primary: { bg: colors.primary, fg: colors.onPrimary },
   secondary: { bg: colors.primarySoft, fg: colors.primaryDark },
   outline: { bg: 'transparent', fg: colors.primaryDark, border: colors.primary },
   ghost: { bg: 'transparent', fg: colors.textSecondary },
@@ -28,14 +29,19 @@ export function Button({ title, onPress, variant = 'primary', size = 'md', icon,
   const inactive = disabled || loading;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        // A light tap for the main actions (join, vote, send, create); quieter buttons stay silent.
+        if (variant === 'primary') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onPress?.();
+      }}
       disabled={inactive}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       style={({ pressed }) => [
         styles.base,
         size === 'sm' ? styles.sm : styles.md,
-        { backgroundColor: v.bg, borderColor: v.border ?? 'transparent', opacity: inactive ? 0.55 : pressed ? 0.85 : 1 },
+        { backgroundColor: v.bg, borderColor: v.border ?? 'transparent', opacity: inactive ? 0.55 : pressed ? 0.9 : 1 },
+        pressed && !inactive && styles.pressed,
         style,
       ]}
     >
@@ -57,4 +63,5 @@ const styles = StyleSheet.create({
   sm: { minHeight: 34, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { fontWeight: '700' },
+  pressed: { transform: [{ scale: 0.97 }] },
 });

@@ -1,4 +1,7 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { imageUri } from '@/lib/images';
 import type { UserSummary } from '@/lib/types';
 import { colors } from '@/lib/theme';
 
@@ -11,7 +14,12 @@ function initials(name: string) {
 
 export function Avatar({ user, size = 36 }: { user: Pick<UserSummary, 'id' | 'name' | 'avatarUrl'>; size?: number }) {
   const style = { width: size, height: size, borderRadius: size / 2 };
-  if (user.avatarUrl) return <Image source={{ uri: user.avatarUrl }} style={[style, styles.ring]} accessibilityLabel={user.name} />;
+  const [failed, setFailed] = useState<string | null>(null);
+  const uri = imageUri(user.avatarUrl);
+  if (uri && failed !== uri) {
+    return <Image source={{ uri }} style={[style, styles.ring]} contentFit="cover" transition={120} recyclingKey={uri}
+      onError={() => setFailed(uri)} accessibilityLabel={user.name} />;
+  }
   return (
     <View style={[style, styles.ring, styles.center, { backgroundColor: PALETTE[user.id % PALETTE.length] }]} accessibilityLabel={user.name}>
       <Text style={{ color: '#fff', fontWeight: '700', fontSize: size * 0.38 }}>{initials(user.name)}</Text>

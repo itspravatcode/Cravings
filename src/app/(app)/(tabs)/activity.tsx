@@ -5,11 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
 import { FilterBar } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
-import { EmptyState, ErrorState, Loading } from '@/components/States';
+import { EmptyState, ErrorState, SkeletonList } from '@/components/States';
 import { describeActivity, useActivity, useMarkRead } from '@/features/activity';
 import { timeAgo } from '@/lib/format';
 import { hrefForActivity } from '@/lib/links';
 import type { Activity, ActivityCategory } from '@/lib/types';
+import { refreshColors } from '@/components/Screen';
 import { colors, font, radius, spacing } from '@/lib/theme';
 
 const FILTERS: { value: ActivityCategory; label: string }[] = [
@@ -82,9 +83,9 @@ export default function ActivityScreen() {
           );
         }}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
-        ListEmptyComponent={activity.isLoading ? <Loading /> : activity.isError ? <ErrorState error={activity.error} onRetry={activity.refetch} /> :
+        ListEmptyComponent={activity.isLoading ? <SkeletonList variant="row" count={5} /> : activity.isError ? <ErrorState error={activity.error} onRetry={activity.refetch} /> :
           <EmptyState icon="notifications-outline" title="All quiet" message="You'll see joins, votes and pickup updates here." />}
-        refreshControl={<RefreshControl refreshing={activity.isRefetching && !activity.isFetchingNextPage} onRefresh={() => void activity.refetch()} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={activity.isRefetching && !activity.isFetchingNextPage} onRefresh={() => void activity.refetch()} {...refreshColors} />}
         onEndReached={() => activity.hasNextPage && !activity.isFetchingNextPage && activity.fetchNextPage()}
       />
     </SafeAreaView>
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   title: { ...font.heading, fontSize: 24, flex: 1 },
   markAll: { color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  unread: { borderColor: colors.primary, backgroundColor: '#FFFDFA' },
+  unread: { borderColor: colors.primary, backgroundColor: colors.surfaceHighlight },
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
 });

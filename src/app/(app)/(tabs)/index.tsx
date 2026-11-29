@@ -7,13 +7,14 @@ import { Button } from '@/components/Button';
 import { FilterBar } from '@/components/Chip';
 import { FeedCard } from '@/components/FeedCards';
 import { Icon } from '@/components/Icon';
-import { EmptyState, ErrorState, Loading } from '@/components/States';
+import { EmptyState, ErrorState, Loading, SkeletonList } from '@/components/States';
 import { useUnreadCount } from '@/features/activity';
 import { useFeed } from '@/features/feed';
 import { useMyGroups } from '@/features/groups';
 import { greeting } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import type { FeedType } from '@/lib/types';
+import { refreshColors } from '@/components/Screen';
 import { colors, radius, spacing } from '@/lib/theme';
 
 type Filter = 'ALL' | FeedType;
@@ -62,7 +63,7 @@ export default function Home() {
   );
 
   const noGroups = groups.data && groups.data.filter((g) => g.myStatus === 'ACTIVE').length === 0;
-  const empty = feed.isLoading ? <Loading /> : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : noGroups ? (
+  const empty = feed.isLoading ? <SkeletonList /> : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : noGroups ? (
     <EmptyState icon="people-outline" title="Join your first group"
       message="Cravings happens inside groups. Create one for your office or friends, or join with an invite code."
       action={<View style={{ gap: spacing.sm, alignSelf: 'stretch' }}>
@@ -85,7 +86,7 @@ export default function Home() {
         ListEmptyComponent={empty}
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => void feed.refetch()} {...refreshColors} />}
         onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && feed.fetchNextPage()}
         onEndReachedThreshold={0.4}
         ListFooterComponent={feed.isFetchingNextPage ? <Loading /> : undefined}

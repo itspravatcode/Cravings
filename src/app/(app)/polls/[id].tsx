@@ -57,7 +57,7 @@ export default function PollDetails() {
   ]);
 
   return (
-    <Screen back title="Poll" footer={footer}
+    <Screen back title="Poll" footer={footer} onRefresh={() => poll.refetch()}
       right={isCreator && active ? <Pressable onPress={closeEarly} hitSlop={10} accessibilityLabel="Close poll"><Icon name="stop-circle-outline" size={24} /></Pressable>
         : !isCreator ? <Pressable onPress={() => setReportTarget({ targetType: 'POLL', targetId: id })} hitSlop={10} accessibilityLabel="Report poll"><Icon name="flag-outline" size={22} /></Pressable> : undefined}>
       <View style={styles.badges}>

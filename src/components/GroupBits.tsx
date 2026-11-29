@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
+import { imageUri } from '@/lib/images';
 import { useActiveGroups } from '@/features/groups';
 import type { GroupType, Id } from '@/lib/types';
 import { colors, radius, spacing } from '@/lib/theme';
@@ -16,8 +18,12 @@ const GROUP_LOOK: Record<GroupType, { icon: IconName; color: string; soft: strin
 
 export const GROUP_TYPES = Object.entries(GROUP_LOOK).map(([value, l]) => ({ value: value as GroupType, label: l.label }));
 
-export function GroupIcon({ type, size = 52 }: { type: GroupType; size?: number }) {
+export function GroupIcon({ type, imageUrl, size = 52 }: { type: GroupType; imageUrl?: string | null; size?: number }) {
   const look = GROUP_LOOK[type];
+  const uri = imageUri(imageUrl);
+  if (uri) {
+    return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: look.soft }} contentFit="cover" transition={120} recyclingKey={uri} />;
+  }
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: look.soft, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={look.icon} size={size * 0.5} color={look.color} />

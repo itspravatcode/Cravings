@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase service account key (upload it to EAS, never commit it). google-services.json itself is fine to commit.
+*firebase-adminsdk*.json
+service-account*.json

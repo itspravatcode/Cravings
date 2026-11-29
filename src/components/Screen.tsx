@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type RefreshControlProps } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, font, spacing } from '@/lib/theme';
 import { Icon } from './Icon';
@@ -11,12 +11,19 @@ type Props = {
   right?: ReactNode;
   scroll?: boolean;
   refreshControl?: React.ReactElement<RefreshControlProps>;
+  /** Pull-to-refresh: the spinner shows until the returned promise settles. */
+  onRefresh?: () => Promise<unknown>;
   footer?: ReactNode;
   children: ReactNode;
 };
 
 /** Page shell: safe area, cream background, optional back header and sticky footer. */
-export function Screen({ title, back, right, scroll = true, refreshControl, footer, children }: Props) {
+export function Screen({ title, back, right, scroll = true, refreshControl, onRefresh, footer, children }: Props) {
+  const [refreshing, setRefreshing] = useState(false);
+  const pull = onRefresh && (
+    <RefreshControl refreshing={refreshing} {...refreshColors}
+      onRefresh={() => { setRefreshing(true); void onRefresh().finally(() => setRefreshing(false)); }} />
+  );
   const header = (title || back || right) && (
     <View style={styles.header}>
       {back && (
@@ -32,7 +39,7 @@ export function Screen({ title, back, right, scroll = true, refreshControl, foot
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {header}
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl ?? pull}>
           {children}
         </ScrollView>
       ) : (
@@ -42,6 +49,9 @@ export function Screen({ title, back, right, scroll = true, refreshControl, foot
     </SafeAreaView>
   );
 }
+
+/** Spread onto any RefreshControl so the spinner matches the theme on both platforms. */
+export const refreshColors = { tintColor: colors.primary, colors: [colors.primary], progressBackgroundColor: colors.surface };
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
