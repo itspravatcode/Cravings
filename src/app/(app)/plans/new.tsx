@@ -1,18 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { Alert } from 'react-native';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Alert, Text } from 'react-native';
 import { z } from 'zod';
 import { Button } from '@/components/Button';
 import { DateTimeField } from '@/components/DateTimeField';
 import { GroupPicker } from '@/components/GroupBits';
 import { PhotoPicker } from '@/components/PhotoPicker';
+import { RepeatField } from '@/components/RepeatField';
 import { Screen } from '@/components/Screen';
 import { Loading } from '@/components/States';
 import { TextField } from '@/components/TextField';
 import { useCreatePlan, usePlan, useUpdatePlan } from '@/features/plans';
 import { errorMessage } from '@/lib/api';
+import { font } from '@/lib/theme';
+import type { DayOfWeek } from '@/lib/types';
 
 const schema = z.object({
   groupId: z.number({ error: 'Choose a group' }).nullable().refine((v) => v !== null, 'Choose a group'),
@@ -37,10 +40,13 @@ export default function PlanForm() {
   const update = useUpdatePlan(editId ?? 0);
 
   const [uploading, setUploading] = useState(false);
+  const [repeatDays, setRepeatDays] = useState<DayOfWeek[]>([]);
   const { control, handleSubmit, reset, formState: { errors } } = useForm<Values, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues: { groupId: groupId ? Number(groupId) : null, title: '', description: '', location: '', startsAt: null, limit: '', imageUrl: '' },
   });
+
+  const startsAt = useWatch({ control, name: 'startsAt' });
 
   useEffect(() => {
     const p = existing.data;
@@ -57,7 +63,8 @@ export default function PlanForm() {
     const opts = { onSuccess: (p: { id: number }) => router.replace(`/plans/${p.id}`), onError: (e: unknown) => Alert.alert("Couldn't save plan", errorMessage(e)) };
     if (editId) update.mutate({ ...body, ...(v.limit ? { participantLimit: +v.limit } : { clearParticipantLimit: true }) }, opts);
     else create.mutate({ ...body, groupId: v.groupId, participantLimit: v.limit ? +v.limit : undefined,
-      description: v.description || undefined, imageUrl: v.imageUrl || undefined }, opts);
+      description: v.description || undefined, imageUrl: v.imageUrl || undefined,
+      ...(repeatDays.length ? { repeatDays, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } : {}) }, opts);
   });
 
   if (editId && existing.isLoading) return <Loading />;
@@ -66,6 +73,7 @@ export default function PlanForm() {
     <Screen back title={editId ? 'Edit Snack Plan' : 'Create Snack Plan'}
       footer={<Button title={uploading ? 'Uploading photo…' : editId ? 'Save changes' : 'Create plan'} onPress={submit}
         loading={create.isPending || update.isPending} disabled={uploading} />}>
+      {existing.data?.repeat && <Text style={font.small}>This plan repeats. Changes here apply to this one only.</Text>}
       {!editId && (
         <Controller control={control} name="groupId" render={({ field }) => <GroupPicker value={field.value} onChange={field.onChange} error={errors.groupId?.message} />} />
       )}
@@ -75,6 +83,7 @@ export default function PlanForm() {
       <Controller control={control} name="startsAt" render={({ field }) => (
         <DateTimeField label="Time" value={field.value} onChange={field.onChange} error={errors.startsAt?.message} />
       )} />
+      {!editId && <RepeatField value={repeatDays} onChange={setRepeatDays} startsAt={startsAt} />}
       <Controller control={control} name="location" render={({ field }) => (
         <TextField label="Location" icon="location-outline" placeholder="Campus Food Court" value={field.value} onChangeText={field.onChange} error={errors.location?.message} />
       )} />

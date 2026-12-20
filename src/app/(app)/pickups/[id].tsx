@@ -4,6 +4,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { ReportSheet, type ReportTargetInput } from '@/components/ReportSheet';
 import { StatusBadge, TypeBadge } from '@/components/Badge';
+import { BillsSection } from '@/components/Bills';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -12,6 +13,7 @@ import { Screen } from '@/components/Screen';
 import { ErrorState, Loading } from '@/components/States';
 import { TextField } from '@/components/TextField';
 import { CATEGORY_LABEL, useCreateRequest, useOffer, useOfferAction, useOfferRequests, useRequestAction } from '@/features/pickups';
+import { queryClient } from '@/features/queryClient';
 import { ApiError, errorMessage } from '@/lib/api';
 import { formatWhen, timeAgo } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -68,7 +70,7 @@ export default function PickupDetails() {
   const footer = !isCreator && open && !composing ? <Button title="Request an item" icon="add" onPress={() => setComposing(true)} /> : null;
 
   return (
-    <Screen back title="Pickup Offer" footer={footer} onRefresh={() => Promise.all([offer.refetch(), requests.refetch()])}
+    <Screen back title="Pickup Offer" footer={footer} onRefresh={() => Promise.all([offer.refetch(), requests.refetch(), queryClient.invalidateQueries({ queryKey: ['expenses', 'pickups', id] })])}
       right={isCreator && open ? <Pressable onPress={offerMenu} hitSlop={10} accessibilityLabel="Manage offer"><Icon name="ellipsis-horizontal" size={22} /></Pressable>
         : !isCreator ? <Pressable onPress={() => setReportTarget({ targetType: 'PICKUP', targetId: id })} hitSlop={10} accessibilityLabel="Report offer"><Icon name="flag-outline" size={22} /></Pressable> : undefined}>
       <View style={styles.badges}>
@@ -142,6 +144,8 @@ export default function PickupDetails() {
           </View>
         </Card>
       ))}
+      <BillsSection subject={{ kind: 'pickups', id }}
+        canAdd={isCreator && (requests.data ?? []).some((r) => r.status === 'ACCEPTED' || r.status === 'COMPLETED')} />
       <ReportSheet target={reportTarget} what="pickup offer" onClose={() => setReportTarget(null)} />
     </Screen>
   );

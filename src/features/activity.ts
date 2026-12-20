@@ -46,6 +46,9 @@ const ACTIVITY_TEXT: Record<Activity['type'], string> = {
   PICKUP_REQUEST_DECLINED: 'declined your request',
   PICKUP_REQUEST_COMPLETED: 'picked up your item',
   PICKUP_REQUEST_CANCELLED: 'cancelled a pickup request',
+  EXPENSE_ADDED: 'split a bill with you',
+  EXPENSE_PAID: 'marked a share as paid',
+  EXPENSE_UNPAID: 'marked a share as not paid',
   REPORT_SUBMITTED: 'Something in your group was reported. Tap to review',
 };
 

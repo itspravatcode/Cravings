@@ -14,7 +14,7 @@ export default function Blocked() {
   return (
     <Screen back title="Blocked people">
       <Text style={font.small}>You don’t see messages, posts or notifications from people you block. They aren’t told.</Text>
-      {blocked.isLoading ? <Loading /> : blocked.isError ? <ErrorState error={blocked.error} onRetry={() => void blocked.refetch()} /> :
+      {blocked.isLoading ? <Loading /> : blocked.isError && !blocked.data ? <ErrorState error={blocked.error} onRetry={() => void blocked.refetch()} /> :
         (blocked.data ?? []).length === 0 ? <EmptyState icon="happy-outline" title="Nobody blocked" message="Block someone from their chat message or the group's member list." /> :
         blocked.data!.map((u) => (
           <Card key={u.id} style={styles.row}>

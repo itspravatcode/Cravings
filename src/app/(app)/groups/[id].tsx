@@ -21,6 +21,8 @@ import {
   useDeleteGroup, useGroup, useInviteUser, useJoinRequests, useLeaveGroup, useMemberAction, useMembers, useRegenerateCode, useUpdateGroup,
 } from '@/features/groups';
 import { errorMessage } from '@/lib/api';
+import { inviteLink } from '@/lib/invites';
+import { goBack } from '@/lib/nav';
 import { useSession } from '@/lib/session';
 import type { MemberView } from '@/lib/types';
 import { refreshColors } from '@/components/Screen';
@@ -55,7 +57,7 @@ export default function GroupDetails() {
   if (!group.data) return <SafeAreaView style={styles.safe}><ErrorState error={group.error} onRetry={group.refetch} /></SafeAreaView>;
   const g = group.data;
 
-  const shareCode = () => Share.share({ message: `Join "${g.name}" on Cravings with invite code ${g.inviteCode}` });
+  const shareCode = () => Share.share({ message: `Join "${g.name}" on Cravings: ${inviteLink(g.inviteCode)}\n\nOr enter the code ${g.inviteCode} in the app.` });
   const act = (action: 'approve' | 'decline' | 'remove' | 'make-owner', m: MemberView, confirm?: string) => {
     const run = () => memberAction.mutate({ action, userId: m.user.id }, { onError: (e) => Alert.alert('Something went wrong', errorMessage(e)) });
     if (confirm) Alert.alert(confirm, undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm', style: 'destructive', onPress: run }]);
@@ -105,7 +107,7 @@ export default function GroupDetails() {
   const header = (
     <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} hitSlop={12}><Icon name="arrow-back" size={24} /></Pressable>
+        <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Go back"><Icon name="arrow-back" size={24} /></Pressable>
         <View style={{ flex: 1 }} />
         <Pressable onPress={leaveOrDelete} hitSlop={12} accessibilityLabel={isOwner ? 'Delete group' : 'Leave group'}>
           <Icon name={isOwner ? 'trash-outline' : 'exit-outline'} size={22} color={colors.danger} />
@@ -212,7 +214,7 @@ export default function GroupDetails() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={feed.isLoading ? <SkeletonList count={2} /> : feed.isError ? <ErrorState error={feed.error} onRetry={feed.refetch} /> : (
           <EmptyState icon="sparkles-outline" title={tab === 'history' ? 'No history yet' : 'Nothing active right now'}
-            message={g.memberCount === 1 ? 'Share the invite code so others can join.' : 'Create a plan, poll or pickup for this group.'}
+            message={g.memberCount === 1 ? 'Share the invite link so others can join.' : 'Create a plan, poll or pickup for this group.'}
             action={<Button title="Create something" variant="secondary" onPress={() => router.push('/create')} />} />
         )}
         refreshControl={<RefreshControl refreshing={feed.isRefetching && !feed.isFetchingNextPage} onRefresh={() => { void feed.refetch(); void group.refetch(); }} {...refreshColors} />}

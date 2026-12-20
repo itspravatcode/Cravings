@@ -1,8 +1,9 @@
-import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type RefreshControlProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { goBack } from '@/lib/nav';
 import { colors, font, spacing } from '@/lib/theme';
+import { ConnectionNotice } from './ConnectionNotice';
 import { Icon } from './Icon';
 
 type Props = {
@@ -27,7 +28,7 @@ export function Screen({ title, back, right, scroll = true, refreshControl, onRe
   const header = (title || back || right) && (
     <View style={styles.header}>
       {back && (
-        <Pressable hitSlop={12} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} accessibilityRole="button" accessibilityLabel="Go back">
+        <Pressable hitSlop={12} onPress={goBack} accessibilityRole="button" accessibilityLabel="Go back">
           <Icon name="arrow-back" size={24} />
         </Pressable>
       )}
@@ -38,6 +39,7 @@ export function Screen({ title, back, right, scroll = true, refreshControl, onRe
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {header}
+      <ConnectionNotice />
       {scroll ? (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={refreshControl ?? pull}>
           {children}

@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
+import { ConnectionNotice } from '@/components/ConnectionNotice';
 import { Button } from '@/components/Button';
 import { FilterBar } from '@/components/Chip';
 import { FeedCard } from '@/components/FeedCards';
@@ -78,6 +79,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <ConnectionNotice />
       <FlatList
         data={items}
         keyExtractor={(i) => `${i.type}-${i.type === 'PLAN' ? i.plan.id : i.type === 'POLL' ? i.poll.id : i.pickup.id}`}

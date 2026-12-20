@@ -1,12 +1,13 @@
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { API_URL } from './api';
-import type { ChatMessage, Id } from './types';
+import type { ChatMessage, Id, Reaction } from './types';
 
 export type ServerFrame =
   | { type: 'ready'; userId: Id }
   | { type: 'message'; message: ChatMessage }
   | { type: 'deleted'; groupId: Id; messageId: Id }
+  | { type: 'reactions'; groupId: Id; messageId: Id; reactions: Reaction[] }
   | { type: 'pong' }
   | { type: 'error'; code: string; message: string };
 

@@ -5,6 +5,7 @@ import { imageUri } from '@/lib/images';
 import { CATEGORY_LABEL } from '@/features/pickups';
 import { usePlanAction } from '@/features/plans';
 import { errorMessage } from '@/lib/api';
+import { describeDays } from '@/lib/days';
 import { formatWhen, timeAgo, timeLeft } from '@/lib/format';
 import type { FeedItem, PickupOffer, Plan, Poll } from '@/lib/types';
 import { colors, font, radius, spacing } from '@/lib/theme';
@@ -63,6 +64,7 @@ export function PlanCard({ plan, showGroup }: { plan: Plan; showGroup?: boolean 
           <Text style={font.subheading} numberOfLines={2}>{plan.title}</Text>
           {plan.description && <Text style={font.small} numberOfLines={1}>{plan.description}</Text>}
           <Line icon="time-outline" text={formatWhen(plan.startsAt)} />
+          {plan.repeat && <Line icon="repeat-outline" text={describeDays(plan.repeat.days)} />}
           <Line icon="location-outline" text={plan.location} />
         </View>
         {plan.imageUrl && <Image source={{ uri: imageUri(plan.imageUrl) }} style={styles.thumb} contentFit="cover" transition={120} recyclingKey={plan.imageUrl} />}

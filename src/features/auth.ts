@@ -7,7 +7,7 @@ import { queryClient } from './queryClient';
 
 export type RegisterInput = { name: string; username: string; email: string; password: string; avatarUrl?: string };
 export type LoginInput = { identifier: string; password: string };
-export type ProfileInput = { name?: string; username?: string; avatarUrl?: string };
+export type ProfileInput = { name?: string; username?: string; avatarUrl?: string; upiId?: string };
 
 async function startSession(res: AuthResponse) {
   queryClient.clear();

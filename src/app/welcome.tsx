@@ -3,9 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { usePendingInvite } from '@/lib/invites';
 import { colors, spacing } from '@/lib/theme';
 
 export default function Welcome() {
+  const invited = usePendingInvite((s) => !!s.code);
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.hero}>
@@ -28,6 +30,7 @@ export default function Welcome() {
         </View>
       </View>
       <View style={styles.actions}>
+        {invited && <Text style={styles.invited}>You’re invited to a group. Sign up or log in to see it.</Text>}
         <Button title="Create an account" onPress={() => router.push('/register')} />
         <Button title="I already have an account" variant="outline" onPress={() => router.push('/login')} />
       </View>
@@ -44,5 +47,6 @@ const styles = StyleSheet.create({
   points: { marginTop: spacing.xl, gap: spacing.md, alignSelf: 'stretch' },
   point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, padding: spacing.md, borderRadius: 14, borderWidth: 1, borderColor: colors.border },
   pointText: { fontSize: 14, color: colors.text, flex: 1 },
+  invited: { textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.text },
   actions: { gap: spacing.md },
 });

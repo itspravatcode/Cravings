@@ -40,7 +40,7 @@ export default function Reports() {
   return (
     <Screen back title="Reports" refreshControl={<RefreshControl refreshing={reports.isRefetching} onRefresh={() => void reports.refetch()} {...refreshColors} />}>
       {group.data && <Text style={font.small}>Reports in {group.data.name}. Reporters stay anonymous.</Text>}
-      {reports.isLoading ? <Loading /> : reports.isError ? <ErrorState error={reports.error} onRetry={() => void reports.refetch()} /> :
+      {reports.isLoading ? <Loading /> : reports.isError && !reports.data ? <ErrorState error={reports.error} onRetry={() => void reports.refetch()} /> :
         (reports.data ?? []).length === 0 ? <EmptyState icon="shield-checkmark-outline" title="All clear" message="No reports waiting for review." /> :
         reports.data!.map((r) => (
           <Card key={r.id} style={{ gap: spacing.sm }}>

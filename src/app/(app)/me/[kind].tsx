@@ -26,7 +26,7 @@ export default function History() {
 
   return (
     <Screen back title={meta.title} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} {...refreshColors} />}>
-      {q.isLoading ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : items.length === 0 ? (
+      {q.isLoading ? <Loading /> : q.isError && !q.data ? <ErrorState error={q.error} onRetry={q.refetch} /> : items.length === 0 ? (
         <EmptyState icon="time-outline" title="Nothing here yet" message={meta.empty} />
       ) : items.map((item) => {
         switch (kind) {

@@ -34,7 +34,7 @@ export default function Groups() {
     >
       <TextField icon="search-outline" placeholder="Search groups…" value={search} onChangeText={setSearch} />
       <Button title="Join with invite code" variant="outline" icon="key-outline" onPress={() => router.push('/groups/join')} />
-      {groups.isLoading ? <SkeletonList variant="row" count={4} /> : groups.isError ? <ErrorState error={groups.error} onRetry={groups.refetch} /> :
+      {groups.isLoading ? <SkeletonList variant="row" count={4} /> : groups.isError && !groups.data ? <ErrorState error={groups.error} onRetry={groups.refetch} /> :
         list.length === 0 ? (
           <EmptyState icon="people-outline" title={search ? 'No matching groups' : 'No groups yet'}
             message={search ? undefined : 'Create a group for your office, class or friends, then share the invite code.'}

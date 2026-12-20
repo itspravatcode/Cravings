@@ -26,14 +26,14 @@ export class PermissionDeniedError extends Error {
  * Lets the user take or choose a photo, then shrinks it to at most `maxSize` px on the long side as a JPEG
  * (typically 100–250 KB). Returns the local file, or null if they cancelled.
  */
-export async function pickPhoto(source: PhotoSource, opts: { aspect?: [number, number]; maxSize?: number } = {}): Promise<string | null> {
+export async function pickPhoto(source: PhotoSource, opts: { aspect?: [number, number]; maxSize?: number; crop?: boolean } = {}): Promise<string | null> {
   const maxSize = opts.maxSize ?? 1280;
   const permission = source === 'camera'
     ? await ImagePicker.requestCameraPermissionsAsync()
     : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) throw new PermissionDeniedError(source);
 
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: 'images', allowsEditing: true, aspect: opts.aspect, quality: 1 };
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: 'images', allowsEditing: opts.crop ?? true, aspect: opts.aspect, quality: 1 };
   const result = source === 'camera'
     ? await ImagePicker.launchCameraAsync(options)
     : await ImagePicker.launchImageLibraryAsync(options);
@@ -50,7 +50,7 @@ export async function pickPhoto(source: PhotoSource, opts: { aspect?: [number, n
   return saved.uri;
 }
 
-/** Uploads a local JPEG and returns the path to store on the profile, group or plan. */
+/** Uploads a local JPEG and returns the path to store on the profile, group, plan or message. */
 export async function uploadPhoto(localUri: string): Promise<string> {
   const form = new FormData();
   // React Native's FormData takes a { uri, name, type } descriptor for files.

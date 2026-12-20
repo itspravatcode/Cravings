@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '@/lib/theme';
@@ -6,9 +7,11 @@ import { Icon, type IconName } from './Icon';
 export type SheetAction = { label: string; icon?: IconName; destructive?: boolean; onPress: () => void };
 
 /** Bottom sheet of actions. Used instead of Alert because Android alerts show at most three buttons. */
-export function ActionSheet({ visible, title, actions, onClose }: {
+export function ActionSheet({ visible, title, header, actions, onClose }: {
   visible: boolean;
   title?: string;
+  /** Shown above the actions, e.g. a row of reactions. */
+  header?: ReactNode;
   actions: SheetAction[];
   onClose: () => void;
 }) {
@@ -18,6 +21,7 @@ export function ActionSheet({ visible, title, actions, onClose }: {
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
       <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
         {title && <Text style={styles.title} numberOfLines={2}>{title}</Text>}
+        {header}
         {actions.map((a) => (
           <Pressable
             key={a.label}

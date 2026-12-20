@@ -19,6 +19,7 @@ const profileSchema = z.object({
   name: z.string().trim().min(1, 'Enter your name').max(80),
   username: z.string().trim().regex(/^[a-zA-Z0-9_.]{3,30}$/, '3–30 letters, numbers, _ or .'),
   avatarUrl: z.string(),
+  upiId: z.string().trim().regex(/^$|^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9.-]{1,63}$/, 'It should look like name@bank'),
 });
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password'),
@@ -34,7 +35,7 @@ export default function EditProfile() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const profile = useForm({ resolver: zodResolver(profileSchema), defaultValues: { name: user.name, username: user.username, avatarUrl: user.avatarUrl ?? '' } });
+  const profile = useForm({ resolver: zodResolver(profileSchema), defaultValues: { name: user.name, username: user.username, avatarUrl: user.avatarUrl ?? '', upiId: user.upiId ?? '' } });
   const password = useForm({ resolver: zodResolver(passwordSchema), defaultValues: { currentPassword: '', newPassword: '' } });
 
   const saveProfile = profile.handleSubmit((v) => update.mutate(v, {
@@ -59,6 +60,10 @@ export default function EditProfile() {
       )} />
       <Controller control={profile.control} name="username" render={({ field }) => (
         <TextField label="Username" icon="at-outline" autoCapitalize="none" value={field.value} onChangeText={field.onChange} error={profile.formState.errors.username?.message} />
+      )} />
+      <Controller control={profile.control} name="upiId" render={({ field }) => (
+        <TextField label="UPI ID" hint="(optional, shown only to people who owe you)" icon="wallet-outline" placeholder="name@bank" autoCapitalize="none" autoCorrect={false}
+          value={field.value} onChangeText={field.onChange} error={profile.formState.errors.upiId?.message} />
       )} />
       <Button title={uploading ? 'Uploading photo…' : 'Save profile'} onPress={saveProfile} loading={update.isPending} disabled={uploading} />
 

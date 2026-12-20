@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/Avatar';
+import { ConnectionNotice } from '@/components/ConnectionNotice';
 import { FilterBar } from '@/components/Chip';
 import { Icon, type IconName } from '@/components/Icon';
 import { EmptyState, ErrorState, SkeletonList } from '@/components/States';
@@ -45,6 +46,7 @@ export default function ActivityScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <ConnectionNotice />
       <FlatList
         data={items}
         keyExtractor={(a) => String(a.id)}

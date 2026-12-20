@@ -13,6 +13,8 @@ import { colors, font, spacing } from '@/lib/theme';
 const LINKS: { label: string; icon: IconName; href: Href }[] = [
   { label: 'My Groups', icon: 'people-outline', href: '/groups' },
   { label: 'My Plans', icon: 'fast-food-outline', href: '/me/plans' },
+  { label: 'Bills', icon: 'receipt-outline', href: '/me/bills' },
+  { label: 'Repeating plans', icon: 'repeat-outline', href: '/me/repeating' },
   { label: 'My Polls', icon: 'bar-chart-outline', href: '/me/polls' },
   { label: 'My Pickup Offers', icon: 'bag-handle-outline', href: '/me/pickup-offers' },
   { label: 'My Pickup Requests', icon: 'bag-check-outline', href: '/me/pickup-requests' },

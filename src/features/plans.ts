@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import type { Id, Plan, UserSummary } from '@/lib/types';
+import type { DayOfWeek, Id, Plan, PlanSchedule, UserSummary } from '@/lib/types';
 import { invalidateContent, queryClient } from './queryClient';
 
 export type PlanInput = {
@@ -11,9 +11,12 @@ export type PlanInput = {
   startsAt: string;
   participantLimit?: number;
   imageUrl?: string;
+  /** Also post this plan on these weekdays; needs timeZone. */
+  repeatDays?: DayOfWeek[];
+  timeZone?: string;
 };
 
-export type PlanUpdate = Partial<Omit<PlanInput, 'groupId'>> & { clearParticipantLimit?: boolean };
+export type PlanUpdate = Partial<Omit<PlanInput, 'groupId' | 'repeatDays' | 'timeZone'>> & { clearParticipantLimit?: boolean };
 
 const store = (plan: Plan) => {
   queryClient.setQueryData(['plans', plan.id], plan);
@@ -22,7 +25,7 @@ const store = (plan: Plan) => {
 };
 
 export function usePlan(id: Id) {
-  return useQuery({ queryKey: ['plans', id], queryFn: () => api.get<Plan>(`/plans/${id}`) });
+  return useQuery({ queryKey: ['plans', id], queryFn: () => api.get<Plan>(`/plans/${id}`), enabled: id > 0 });
 }
 
 export function useParticipants(id: Id) {
@@ -41,5 +44,17 @@ export function usePlanAction() {
   return useMutation({
     mutationFn: ({ id, action }: { id: Id; action: 'join' | 'leave' | 'cancel' }) => api.post<Plan>(`/plans/${id}/${action}`),
     onSuccess: store,
+  });
+}
+
+/** My repeating plans that are still active. */
+export function useRepeatingPlans() {
+  return useQuery({ queryKey: ['me', 'repeating-plans'], queryFn: () => api.get<PlanSchedule[]>('/me/repeating-plans') });
+}
+
+export function useStopRepeating() {
+  return useMutation({
+    mutationFn: (scheduleId: Id) => api.delete<void>(`/plans/schedules/${scheduleId}`),
+    onSuccess: () => Promise.all([queryClient.invalidateQueries({ queryKey: ['plans'] }), invalidateContent()]),
   });
 }
